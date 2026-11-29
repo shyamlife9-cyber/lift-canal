@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lift Canal Toolkit</title>
+<meta name="theme-color" content="#1663c7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lift Canal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;600&family=Mukta:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for field engineers, calm and exact
+   IDEA a pump-house field register: blue canal paint, concrete panels, nameplate results
+   PICTURE live schematics of pump house / barge chain and a dimensioned canal section
+   COLOUR white or deep night, canal-paint blue fields, concrete grey panels, red only for warnings
+   TYPE Mukta 800 headings + Hind body (both Devanagari)
+   LAYOUT one column up to 760px; result plate large under inputs; stacks the same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c141d);--ink:light-dark(#14202b,#e6edf3);--mut:light-dark(#566573,#9cabb8);--blue:light-dark(#1663c7,#5aa2f5);--field:light-dark(#1663c7,#123a6b);--con:light-dark(#eef1f3,#16212c);--line:light-dark(#d3dae0,#2a3846);--warn:light-dark(#b8321c,#ff8a73);--ok:light-dark(#146c35,#5fd08b);--water:light-dark(#9cc6f2,#2b5f96)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Hind,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mukta,Hind,system-ui,sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(28px,6vw,40px);font-weight:800}
+h2{font-size:24px;font-weight:800;margin:28px 0 10px}
+h3{font-size:18px;font-weight:700;margin:18px 0 6px}
+p{margin:6px 0 10px}
+.top{position:sticky;top:0;z-index:5;background:var(--field);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px}
+.top b{font-family:Mukta,sans-serif;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;min-width:44px;height:40px;font-size:20px;cursor:pointer}
+.back:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 60px}
+.hero{background:var(--field);color:#fff;margin:-18px calc(-1*max(16px,env(safe-area-inset-left,0px))) 18px;padding:22px max(16px,env(safe-area-inset-left,0px)) 26px}
+.hero p{opacity:.9}
+.small{font-size:13px;color:var(--mut)}
+.hero .small{color:#dbe8fb}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.pick{grid-template-columns:minmax(0,1fr)}}
+.card{display:block;text-decoration:none;color:inherit;background:var(--con);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
+.card:hover{border-color:var(--blue)}
+.card h3{margin:8px 0 2px;color:var(--blue)}
+.card svg{width:100%;height:auto;display:block}
+.list{display:grid;gap:8px}
+.row{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;background:var(--con);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:56px}
+.row:hover{border-color:var(--blue)}
+button.row{font:inherit;text-align:left;width:100%;cursor:pointer;color:inherit}
+.row b{display:block;font-size:17px}
+.row span{font-size:14px;color:var(--mut)}
+.row i{margin-left:auto;font-style:normal;color:var(--blue);font-size:22px}
+.tab{display:flex;gap:8px;margin:18px 0 6px}
+.tab span{background:var(--blue);color:#fff;border-radius:8px;padding:2px 10px;font-weight:600;font-size:15px}
+.fig{background:var(--con);border-radius:14px;padding:8px;margin:8px 0 14px}
+.fig svg{width:100%;height:auto;display:block}
+svg text{font-family:Hind,sans-serif;fill:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;background:var(--con);border:1px solid var(--line);border-radius:14px;padding:14px}
+@media(max-width:520px){.form{grid-template-columns:minmax(0,1fr)}}
+.form .wide{grid-column:1/-1}
+.f{display:grid;gap:4px}
+.f>span{font-size:14px;font-weight:600}
+.f i{font-style:normal;font-weight:400;color:var(--mut)}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.inp:focus-within{border-color:var(--blue)}
+.inp input,.inp select,select{flex:1;font:16px Hind,sans-serif;color:var(--ink);background:transparent;border:0;padding:10px;min-height:44px;width:100%}
+select{border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.inp b{padding:0 10px;color:var(--mut);font-weight:400;font-size:14px;white-space:nowrap}
+.plate{background:var(--field);color:#fff;border-radius:14px;padding:16px;margin:14px 0}
+.plate .big{font-family:Mukta,sans-serif;font-weight:800;font-size:clamp(34px,9vw,52px);line-height:1}
+.plate .big small{font-size:18px;font-weight:700;opacity:.85}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin-top:12px}
+.kv div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 10px}
+.kv span{display:block;font-size:13px;opacity:.85}
+.kv b{font-size:18px;white-space:nowrap}
+.note{border-left:4px solid var(--blue);background:var(--con);padding:10px 12px;border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
+.note.w{border-color:var(--warn)}
+.note.g{border-color:var(--ok)}
+.st-ok{color:var(--ok);font-weight:600}.st-w{color:var(--warn);font-weight:600}
+ul,ol{padding-left:1.3em;margin:6px 0 12px}
+li{margin:3px 0}
+.chain{display:grid;gap:6px;margin:10px 0}
+.chain div{background:var(--con);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.chain div b{color:var(--blue)}
+.chain em{text-align:center;font-style:normal;color:var(--blue);font-size:18px;line-height:1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--con)}
+td.n{text-align:right;white-space:nowrap}
+details{background:var(--con);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.search{margin:10px 0}
+.foot{margin-top:30px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:no-preference){main{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="top"><button class="back" id="back" aria-label="वापस">‹</button><b id="ttl">सिंचाई विभाग – यांत्रिक</b></header>
+<main id="app"></main>
+<script>
+{
+// CALC-START
+const CUSEC=0.0283168, G=9.81;
+const STD_MOTOR=[0.75,1.1,1.5,2.2,3.7,5.5,7.5,9.3,11,15,18.5,22,30,37,45,55,75,90,110,132,160,200,250];
+const STD_TX=[16,25,63,100,160,200,250,315,400,500,630,800,1000];
+const STD_SW=[32,63,100,125,200,250,315,400,630];
+const STD_PIPE=[100,150,200,250,300,350,400,450,500,600,700,800];
+const CABLE=[[6,32,4.61],[10,44,3.08],[16,58,1.91],[25,76,1.20],[35,92,0.868],[50,112,0.641],[70,138,0.443],[95,168,0.320],[120,192,0.253],[150,216,0.206],[185,246,0.164],[240,286,0.125],[300,324,0.100]];
+const HVP=[[10,0.125],[20,0.238],[25,0.323],[30,0.433],[35,0.574],[40,0.753]];
+function nextStd(a,v){for(const x of a)if(x>=v-1e-9)return x;return null}
+function hwLoss(Q,D,L,C){return 10.67*L*Math.pow(Q,1.852)/(Math.pow(C,1.852)*Math.pow(D,4.8704))}
+function pickPipe(Q,vt){const d=Math.sqrt(4*Q/(Math.PI*vt))*1000;return nextStd(STD_PIPE,d)||Math.ceil(d/100)*100}
+function motorMargin(kw){return kw<=7.5?0.20:kw<=22?0.15:0.10}
+function pumpCalc(i){
+  const Q=i.q*CUSEC, D=i.d||pickPipe(Q,1.5), Dm=D/1000, A=Math.PI*Dm*Dm/4, v=Q/A;
+  const hf=i.ht?0:hwLoss(Q,Dm,i.L,i.C), hm=i.ht?0:i.K*v*v/(2*G), H=i.ht?i.ht:i.hs+hf+hm;
+  const ph=G*Q*H, ps=ph/i.eta, m=i.mfix!=null?i.mfix:motorMargin(ps), need=ps*(1+m), motor=nextStd(STD_MOTOR,need);
+  return {Q,D,v,hf,hm,H,ph,ps,m,need,motor,hp:motor?motor/0.746:null};
+}
+function elecCalc(i){
+  const kva=i.kw/(i.eta*i.pf), total=i.n*kva+i.aux/0.8, req=total*1.25, tx=nextStd(STD_TX,req);
+  const flc=i.kw*1000/(Math.sqrt(3)*i.V*i.eta*i.pf);
+  const starter=i.kw<=7.5?'DOL':'Auto-transformer';
+  const olr=flc, olrSD=flc/Math.sqrt(3);
+  const ireq=flc/i.der; let cab=null, vd=null;
+  for(const c of CABLE){const d=Math.sqrt(3)*flc*c[2]*1.2*(i.len/1000)*i.pf/i.V*100;if(c[1]>=ireq&&d<=i.vdl){cab=c;vd=d;break}}
+  const sw=nextStd(STD_SW,1.5*flc);
+  return {kva,total,req,tx,flc,starter,olr,olrSD,ireq,cab,vd,sw};
+}
+function hvp(t){if(t<=HVP[0][0])return HVP[0][1];for(let k=1;k<HVP.length;k++){const a=HVP[k-1],b=HVP[k];if(t<=b[0])return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])}return HVP[HVP.length-1][1]}
+function npshCalc(i){
+  const pa=101.325*Math.pow(1-2.25577e-5*i.alt,5.25588), hatm=pa/G, hv=hvp(i.t);
+  const a=hatm-hv-i.lift-i.hfs;
+  return {hatm,hv,npsha:a,margin:i.npshr!=null?a-i.npshr:null};
+}
+function secQ(b,y,z,n,S){const A=(b+z*y)*y,P=b+2*y*Math.sqrt(1+z*z),R=A/P;return A*Math.pow(R,2/3)*Math.sqrt(S)/n}
+function solveY(f,Q){let lo=1e-4,hi=10;for(let k=0;k<200;k++){const m=(lo+hi)/2;if(f(m)<Q)lo=m;else hi=m}return (lo+hi)/2}
+function freeboard(qc,mode){if(mode==='up')return qc>10?0.75:0.50;return qc>10?0.75:qc>3?0.60:qc>1?0.50:qc>=0.1?0.30:0.15}
+function nibWidth(qc){return qc<=0.6?1.5:qc<=3?2.0:qc<=14?2.5:qc<=30?3.5:5.0}
+function canalCalc(i){
+  const Q=i.q*CUSEC, z=i.z, S=1/i.sN; let b=i.b, auto=false;
+  if(!b){auto=true;const yb=solveY(y=>secQ(2*y*(Math.sqrt(1+z*z)-z),y,z,i.n,S),Q);b=Math.max(0.3,Math.ceil(2*yb*(Math.sqrt(1+z*z)-z)/0.05-1e-9)*0.05)}
+  const y=solveY(yy=>secQ(b,yy,z,i.n,S),Q);
+  const A=(b+z*y)*y,P=b+2*y*Math.sqrt(1+z*z),R=A/P,v=Q/A,T=b+2*z*y,Fr=v/Math.sqrt(G*A/T);
+  const fb=freeboard(Q,i.fbm),Dt=y+fb,Tt=b+2*z*Dt;
+  return {Q,b,auto,y,A,P,R,v,T,Fr,fb,Dt,Tt};
+}
+// CALC-END
+const VMAX={cc:2.7,brick:1.8,stone:1.5}, NDEF={cc:0.018,brick:0.020,stone:0.025};
+const $=id=>document.getElementById(id);
+const f2=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'–';
+let S={};try{S=JSON.parse(localStorage.getItem('lct1')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('lct1',JSON.stringify(S))}catch(e){}};
+const SYS={ph:'पंप हाउस (HSC)',barge:'बार्ज (Floating)'};
+const MECH=[['types','पंप के प्रकार','HSC व अन्य pumps, खासियत, options'],['npsh','NPSH','Cavitation से बचाव, NPSHa calculator'],['power','Head, Power व Motor','कम से कम data से पूरा calculation'],['elec','Transformer से Motor तक','kVA, cable, TP switch, starter'],['safety','चलाना व सावधानियाँ','Start / stop checklist']];
+const CIVIL=[['lining','Lining के मानक','IS 10430: freeboard, velocity, n'],['canal','नहर section calculator','5 / 10 cusec, drawing के साथ'],['tank','Delivery tank','काम और ध्यान देने वाली बातें']];
+
+function fld(id,label,unit,def,opt){return `<label class="f"><span>${label}${opt?' <i>(वैकल्पिक)</i>':''}</span><div class="inp"><input id="${id}" type="number" inputmode="decimal" step="any" placeholder="${def}"><b>${unit}</b></div></label>`}
+function gv(id,def,as,txt){const v=parseFloat(($(id)||{}).value);if(Number.isFinite(v))return v;if(as&&txt)as.push(txt);return def}
+
+const PH_SVG=`<svg viewBox="0 0 340 170" role="img" aria-label="पंप हाउस व्यवस्था"><rect x="0" y="118" width="110" height="52" fill="var(--water)"/><rect x="60" y="66" width="80" height="62" fill="var(--con)" stroke="var(--ink)" stroke-width="1.5"/><path d="M54 68 L100 44 L146 68Z" fill="var(--blue)"/><path d="M40 160 V100 H86" fill="none" stroke="var(--ink)" stroke-width="5"/><circle cx="96" cy="100" r="11" fill="var(--blue)"/><rect x="107" y="93" width="22" height="14" rx="3" fill="var(--ink)"/><path d="M96 89 V80 H150 L262 40" fill="none" stroke="var(--ink)" stroke-width="5"/><rect x="258" y="28" width="38" height="34" fill="var(--con)" stroke="var(--ink)" stroke-width="1.5"/><rect x="260" y="40" width="34" height="20" fill="var(--water)"/><path d="M296 44 H340 M296 56 H340" stroke="var(--blue)" stroke-width="4"/><text x="6" y="164">नदी</text><text x="48" y="160" font-size="12">Suction</text><text x="66" y="140" font-size="12">HSC pump</text><text x="175" y="78" font-size="12">MS pipe</text><text x="246" y="20" font-size="12">Delivery tank</text><text x="296" y="76" font-size="12">नहर</text></svg>`;
+const BG_SVG=`<svg viewBox="0 0 340 170" role="img" aria-label="बार्ज व्यवस्था"><rect x="0" y="112" width="170" height="58" fill="var(--water)"/><path d="M170 112 L230 60 H340 V170 H170Z" fill="var(--con)"/><path d="M22 112 L30 128 H118 L126 112Z" fill="var(--ink)"/><rect x="28" y="86" width="92" height="26" fill="none" stroke="var(--blue)" stroke-width="2"/><path d="M24 86 H124 L118 76 H30Z" fill="var(--blue)"/><path d="M50 100 V150" stroke="var(--ink)" stroke-width="5"/><circle cx="62" cy="102" r="9" fill="var(--blue)"/><rect x="72" y="96" width="18" height="12" rx="3" fill="var(--ink)"/><path d="M62 93 V88 H116 C150 88 150 120 180 104" fill="none" stroke="var(--warn)" stroke-width="5"/><path d="M180 104 L262 44" stroke="var(--ink)" stroke-width="5"/><rect x="258" y="28" width="38" height="34" fill="var(--con)" stroke="var(--ink)" stroke-width="1.5"/><rect x="260" y="40" width="34" height="20" fill="var(--water)"/><path d="M296 44 H340 M296 56 H340" stroke="var(--blue)" stroke-width="4"/><text x="6" y="164">नदी</text><text x="38" y="70" font-size="12">Barge + pump</text><text x="126" y="132" font-size="12">Hose</text><text x="200" y="98" font-size="12">MS pipe</text><text x="246" y="20" font-size="12">Delivery tank</text><text x="296" y="76" font-size="12">नहर</text></svg>`;
+
+const V={};
+V.home=()=>{
+  return `<div class="hero"><h1>सिंचाई विभाग – यांत्रिक</h1><p>लघु डाल नहर (Lift Canal) – पंप, बिजली और lining का field सहायक</p><p class="small">स्वतंत्र तकनीकी सहायक app · विभाग का official app नहीं · design से पहले सक्षम engineer से verify करें</p></div>
+  <h2 style="margin-top:4px">आपका पंप सिस्टम कैसा है?</h2>
+  <div class="pick"><a class="card" href="#ph">${PH_SVG}<h3>पंप हाउस पर</h3><span class="small">Suction pipe → HSC pump set → MS pipe → delivery tank → lined नहर</span></a>
+  <a class="card" href="#barge">${BG_SVG}<h3>बार्ज (तैरता) सिस्टम</h3><span class="small">Barge पर pump → hose pipe → MS pipe → delivery tank → नहर</span></a></div>
+  <h2>सामान्य</h2><div class="list"><a class="row" href="#faq"><div><b>प्रश्न-उत्तर</b><span>Field में पूछे जाने वाले सवाल</span></div><i>›</i></a></div>`;
+};
+function sysView(s){
+  const mech=MECH.slice(); if(s==='barge')mech.push(['bargeinfo','बार्ज विशेष','Pontoon, hose, mooring, सुरक्षा']);
+  const r=a=>`<a class="row" href="#${s}-${a[0]}"><div><b>${a[1]}</b><span>${a[2]}</span></div><i>›</i></a>`;
+  return `<h1>${SYS[s]}</h1><div class="fig">${s==='ph'?PH_SVG:BG_SVG}</div>
+  <div class="tab"><span>भाग 1</span></div><h2 style="margin-top:4px">मैकेनिकल व इलेक्ट्रिकल</h2><div class="list">${mech.map(r).join('')}</div>
+  <div class="tab"><span>भाग 2</span></div><h2 style="margin-top:4px">सिविल</h2><div class="list">${CIVIL.map(r).join('')}</div>
+  <h2>प्रश्न</h2><div class="list"><a class="row" href="#faq"><div><b>प्रश्न-उत्तर</b><span>सवाल और जवाब</span></div><i>›</i></a></div>`;
+}
+V.types=()=>`<h1>पंप के प्रकार</h1>
+<p>लघु डाल नहरों में ज़्यादातर <b>HSC (Horizontal Split Casing)</b> pump लगते हैं। नीचे हर प्रकार कब चुना जाता है:</p>
+<div class="scroll"><table><tr><th>Pump</th><th>कहाँ सही</th><th>ध्यान दें</th></tr>
+<tr><td><b>HSC (double suction)</b></td><td>मध्यम-ज़्यादा discharge, मध्यम head; पंप हाउस</td><td>Priming ज़रूरी, foundation व alignment</td></tr>
+<tr><td>End suction / Monoblock</td><td>कम discharge, छोटे सिस्टम</td><td>Single suction, axial thrust</td></tr>
+<tr><td>Vertical turbine</td><td>गहरा sump / बदलता जल स्तर</td><td>Priming नहीं, लंबा shaft</td></tr>
+<tr><td>Mixed flow</td><td>ज़्यादा discharge, कम head</td><td>Lift canal में अच्छा विकल्प</td></tr>
+<tr><td>Axial flow (propeller)</td><td>बहुत ज़्यादा discharge, बहुत कम head</td><td>Valve <b>खुला</b> रखकर start</td></tr>
+<tr><td>Submersible</td><td>Barge / sump, कम जगह</td><td>Cable व seal की देखभाल</td></tr></table></div>
+<h2>HSC pump की खासियत</h2>
+<ul><li><b>Double suction impeller:</b> पानी दोनों तरफ से आता है, axial thrust लगभग balance रहता है और NPSHr कम होता है।</li>
+<li><b>Split casing:</b> ऊपर का casing खोलकर impeller, bearing, wearing ring निकाल सकते हैं; suction/delivery pipe नहीं खोलनी पड़ती।</li>
+<li>Bearings दोनों तरफ (between bearings) – लंबा जीवन, कम vibration।</li>
+<li>अच्छी efficiency (नए pump में आम तौर पर 75–85%, पुराने में कम)।</li></ul>
+<h2>HSC pump set चुनते समय options</h2>
+<div class="scroll"><table><tr><th>Item</th><th>आम विकल्प</th></tr>
+<tr><td>Duty point</td><td>Discharge (cusec / LPS) और Total head (m) – सबसे ज़रूरी</td></tr>
+<tr><td>Speed</td><td>1450 rpm (4 pole) या 2900 rpm (2 pole)</td></tr>
+<tr><td>Size</td><td>Suction × delivery, जैसे 200 × 150 mm</td></tr>
+<tr><td>Casing / Impeller</td><td>CI casing; CI / bronze / SS impeller</td></tr>
+<tr><td>Shaft seal</td><td>Gland packing (सस्ता, थोड़ा टपकता है) या mechanical seal</td></tr>
+<tr><td>Bearing</td><td>Grease या oil lubricated</td></tr>
+<tr><td>Coupling</td><td>Flexible pin-bush coupling, guard के साथ</td></tr>
+<tr><td>Priming</td><td>Foot valve या vacuum pump / ejector</td></tr>
+<tr><td>Rotation</td><td>Clockwise / anticlockwise (drive end से देखकर)</td></tr></table></div>
+<div class="note">Pump curve (Q–H, efficiency, NPSHr, power) हमेशा manufacturer से लें और duty point curve के best efficiency क्षेत्र के पास हो।</div>
+<h2>HSC pump set की सामान्य specification</h2>
+<p class="small">Tender / technical specification बनाते समय आम तौर पर रखी जाने वाली शर्तें</p>
+<div class="scroll"><table><tr><th>Item</th><th>शर्त</th></tr>
+<tr><td>Pump</td><td>Single stage, horizontal split (volute) casing centrifugal; IS 6595 (नवीनतम संस्करण) व IS 5120; continuous heavy duty</td></tr>
+<tr><td>Efficiency</td><td>Duty point पर कम से कम 85%, negative tolerance नहीं</td></tr>
+<tr><td>Operating range</td><td>Duty head के +10% से −25% तक; पूरे range में non-overloading, बिना cavitation</td></tr>
+<tr><td>H–Q curve</td><td>Rising व stable</td></tr>
+<tr><td>NPSH</td><td>पूरे operating range में NPSHa − NPSHr ≥ 0.5 m</td></tr>
+<tr><td>Bearings</td><td>Heavy duty ball bearing, दोनों तरफ</td></tr>
+<tr><td>Seal</td><td>Gland packing</td></tr>
+<tr><td>Pipe</td><td>Suction pipe delivery से एक size बड़ा; pump के flange से reducer / expander</td></tr>
+<tr><td>Motor</td><td>Duty point के BHP + 10% margin; shut-off से run-out तक overload न हो</td></tr>
+<tr><td>Tender में curves</td><td>H–Q, BHP–Q, efficiency–Q, NPSH–Q</td></tr>
+<tr><td>Vibration</td><td>IS 10816 (ISO 10816) की सीमा में</td></tr>
+<tr><td>Accessories</td><td>MS base plate, coupling व guard, foundation bolts, flapper type foot valve (entrance velocity HI norms के अनुसार)</td></tr></table></div>
+<h3>Material of construction (आम तौर पर)</h3>
+<div class="scroll"><table><tr><th>Part</th><th>Material</th></tr>
+<tr><td>Casing</td><td>Cast iron FG-300 (IS 210)</td></tr><tr><td>Impeller</td><td>Stainless steel CA-6NM (ASTM A743)</td></tr><tr><td>Impeller neck ring</td><td>SS 304</td></tr><tr><td>Casing wearing ring</td><td>CI FG-260, 2% Ni, 210–230 BHN; neck ring से hardness में कम से कम 30 BHN का अंतर</td></tr><tr><td>Shaft</td><td>SS AISI 410</td></tr><tr><td>Shaft sleeve व nuts</td><td>SS 410, hardened</td></tr><tr><td>Coupling (flexible)</td><td>Cast steel (IS 1030)</td></tr><tr><td>Gland, lantern ring</td><td>Bronze (IS 318)</td></tr><tr><td>Base plate</td><td>MS fabricated (IS 2062)</td></tr></table></div>
+<h3>Inspection व testing (आम तौर पर)</h3><ul><li>Factory में pump का performance test (IS 11346 / IS 9137): duty point पर discharge, head, efficiency और BHP; H–Q, η–Q, BHP–Q, NPSH–Q curves</li><li>Casing का hydrostatic test – maximum discharge pressure का 1.5 गुना (IS 5120)</li><li>Motor के routine tests (IS 12615): no-load, insulation resistance, high voltage</li><li>Site पर: alignment, vibration (IS 10816), noise, bearing temperature, current व voltage का record</li><li>Guarantee अवधि, spares (gland packing, bearings, wearing rings) और O&M manual की शर्त</li></ul>
+<h3>Motor (आम तौर पर)</h3>
+<ul><li>Energy efficient 3 phase squirrel cage induction motor, IS 12615 (नवीनतम) – BIS mark ज़रूरी, कम से कम IE2; IE3 लेना बेहतर</li><li>Synchronous speed अधिकतम 1500 rpm (4 pole)</li><li>415 V (+10% / −20%), 50 Hz ±5%</li><li>Class F insulation, temperature rise class B के अनुसार</li><li>IP-55, TEFC, cooling IC-411, horizontal foot mounted, continuous duty</li><li>Tender में full load व 3/4 load पर efficiency और power factor माँगें</li></ul>`;
+
+V.npsh=()=>`<h1>NPSH</h1>
+<p><b>NPSH (Net Positive Suction Head)</b> बताता है कि pump के suction पर पानी के उबलने (vapour बनने) से पहले कितना दबाव बाकी है।</p>
+<ul><li><b>NPSHr</b> – pump को चाहिए (manufacturer curve से)।</li><li><b>NPSHa</b> – आपका सिस्टम देता है।</li><li>NPSHa कम हुआ तो <b>cavitation</b>: आवाज़ (कंकड़ जैसी), vibration, impeller में गड्ढे, discharge कम।</li></ul>
+<div class="note">NPSHa = वायुमंडलीय head − vapour pressure head − suction lift − suction friction loss</div>
+<details><summary>MSL क्या है? (समुद्र तल से ऊँचाई)</summary><p><b>MSL = Mean Sea Level</b>, यानी समुद्र की औसत सतह। किसी जगह की "MSL ऊँचाई" बताती है कि वह जगह समुद्र से कितने मीटर ऊपर है।</p><p><b>NPSH में क्यों ज़रूरी:</b> ऊँची जगह पर हवा का दबाव कम होता है, इसलिए suction में पानी को pump तक धकेलने वाली ताकत भी कम होती है। समुद्र किनारे यह लगभग 10.33 m पानी के बराबर होती है, और लखनऊ-बाराबंकी (लगभग 120 m) में लगभग 10.18 m – यानी फर्क बहुत कम।</p><p><b>कहाँ से पता करें:</b> iPhone के Compass app में नीचे Elevation दिखता है; या साइट की survey drawing में RL (GTS benchmark से)। मैदानी UP में न पता हो तो 120 m छोड़ दें, result पर खास असर नहीं पड़ता।</p></details>
+<div class="form">${fld('na','Site की समुद्र तल से ऊँचाई (MSL)','m','120',1)}${fld('nt','पानी का तापमान','°C','30',1)}${fld('nl','Suction lift (pump centre − जल स्तर)','m','3')}${fld('nh','Suction pipe loss','m','0.5',1)}${fld('nr','NPSHr (pump curve से)','m','—',1)}</div>
+<div id="nres"></div>`;
+function npshRun(){
+  const as=[];const i={alt:gv('na',120,as,'ऊँचाई 120 m (लखनऊ के आसपास)'),t:gv('nt',30,as,'पानी 30°C'),lift:gv('nl',3,as,'Suction lift 3 m'),hfs:gv('nh',0.5,as,'Suction loss 0.5 m')};
+  const r=parseFloat($('nr').value);i.npshr=Number.isFinite(r)?r:null;const o=npshCalc(i);
+  let st='';if(o.margin!=null)st=o.margin>=0.5?`<div class="note g"><span class="st-ok">ठीक:</span> margin ${f2(o.margin)} m (कम से कम 0.5 m रखें)</div>`:`<div class="note w"><span class="st-w">खतरा:</span> margin केवल ${f2(o.margin)} m – suction lift घटाएँ, suction pipe बड़ी करें या foot valve/strainer साफ़ रखें</div>`;
+  $('nres').innerHTML=`<div class="plate"><span>NPSH available</span><div class="big">${f2(o.npsha)} <small>m</small></div><div class="kv"><div><span>वायुमंडलीय head</span><b>${f2(o.hatm)} m</b></div><div><span>Vapour head</span><b>${f2(o.hv)} m</b></div></div></div>${st}${as.length?`<p class="small">माना गया: ${as.join(' · ')}</p>`:''}<p class="small">पूरे operating range में NPSHa, NPSHr से कम से कम 0.5 m ज़्यादा रहे; manufacturer की सलाह को भी देखें।</p>`;
+}
+
+V.power=s=>`<h1>Head, Power व Motor</h1>
+<p>केवल <b>2 चीज़ें ज़रूरी</b>: discharge और head (static head या total head)। बाकी खाली छोड़ेंगे तो app मान लेगा और नीचे बताएगा।</p>
+<div class="form"><label class="f wide"><span>गणना का आधार</span><select id="pb"><option value="sts">नया pump (η 85%, motor margin 10%)</option><option value="old">पुराना / सामान्य pump (η 70%, margin 10–20%)</option></select></label>
+${fld('pq','Discharge (ज़रूरी)','cusec','5')}${fld('ph','Static head – tank FSL − जल स्तर','m','8')}${fld('pt','या Total head सीधे (पता हो तो)','m','—',1)}
+${fld('pl','Pipe की कुल लंबाई','m',s==='barge'?'60':'50',1)}${fld('pd','Pipe का भीतरी व्यास','mm','auto',1)}${fld('pc','Hazen-Williams C','','110',1)}${fld('pk','Fittings का कुल K','',s==='barge'?'8':'6',1)}${fld('pe','Pump efficiency','%','auto',1)}</div>
+<div id="pres"></div>`;
+function powerRun(s){
+  const as=[];const q=parseFloat($('pq').value),hs=parseFloat($('ph').value),ht=parseFloat($('pt').value);
+  const hasT=Number.isFinite(ht)&&ht>0;
+  if(!Number.isFinite(q)||q<=0||(!hasT&&!(Number.isFinite(hs)&&hs>=0))){$('pres').innerHTML='<div class="note w">Discharge और static head (या total head) भरें।</div>';return}
+  const bg=s==='barge',sts=$('pb').value==='sts';
+  const i={q,hs:hasT?0:hs,ht:hasT?ht:0,L:gv('pl',bg?60:50,hasT?null:as,`Pipe लंबाई ${bg?60:50} m`),C:gv('pc',110,hasT?null:as,'C = 110 (पुराना MS pipe)'),K:gv('pk',bg?8:6,hasT?null:as,bg?'K = 8 (strainer, bends, hose, ball joints, reflux, exit)':'K = 6 (foot valve/strainer, bends, reflux, sluice valve, exit)'),eta:gv('pe',sts?85:70,as,sts?'Pump η 85% (नया pump)':'Pump η 70% (पुराना pump)')/100,mfix:sts?0.10:null};
+  const d=parseFloat($('pd').value);i.d=Number.isFinite(d)&&d>0?d:0;if(!i.d)as.push('Pipe व्यास ~1.5 m/s velocity से चुना');
+  const o=pumpCalc(i);S.motor=o.motor;save();
+  const vst=o.v>2.5?'<span class="st-w">ज़्यादा – बड़ा pipe देखें</span>':o.v<0.8?'<span class="st-w">कम – pipe बड़ा है</span>':'<span class="st-ok">ठीक</span>';
+  const steps=hasT?`<li>Total head (दिया गया) = <b>${f2(o.H)} m</b></li>`:`<li>Velocity = Q / area = <b>${f2(o.v)} m/s</b> – ${vst}</li><li>Friction loss (Hazen-Williams) = <b>${f2(o.hf)} m</b></li><li>Fittings loss = K × v²/2g = <b>${f2(o.hm)} m</b></li><li>Total head = ${hs} + ${f2(o.hf)} + ${f2(o.hm)} = <b>${f2(o.H)} m</b></li>`;
+  $('pres').innerHTML=`<div class="plate"><span>उपयुक्त Motor (standard rating)</span><div class="big">${o.motor??'>250'} <small>kW · ${o.hp?f2(o.hp,1):''} HP</small></div>
+  <div class="kv"><div><span>Discharge</span><b>${f2(o.Q*1000,1)} LPS</b></div><div><span>Discharge</span><b>${f2(o.Q*3600,0)} m³/hr</b></div><div><span>Total head</span><b>${f2(o.H)} m</b></div><div><span>Hydraulic power</span><b>${f2(o.ph)} kW</b></div><div><span>Pump BHP</span><b>${f2(o.ps)} kW</b></div><div><span>Margin</span><b>${Math.round(o.m*100)}%</b></div></div></div>
+  <h3>Calculation</h3><ol><li>Q = ${q} × 0.02832 = <b>${f2(o.Q,4)} m³/s</b></li>${steps}<li>Hydraulic power = 9.81 × Q × H = <b>${f2(o.ph)} kW</b></li><li>BHP = ${f2(o.ph)} ÷ ${i.eta} = <b>${f2(o.ps)} kW</b></li><li>+ ${Math.round(o.m*100)}% margin = ${f2(o.need)} kW → अगली standard rating <b>${o.motor} kW</b></li></ol>
+  <div class="note"><b>Pump चुनते समय जाँचें:</b> operating range ${f2(o.H*1.10,1)} m (+10%) से ${f2(o.H*0.75,1)} m (−25%) तक; इस पूरे range में motor overload न हो (non-overloading curve), H–Q curve rising व stable हो, NPSHa − NPSHr ≥ 0.5 m।${hasT?'':` Pipe ${o.D} mm.`}</div>
+  ${as.length?`<div class="note"><b>ये माना गया है:</b> ${as.join(' · ')}</div>`:''}<p class="small">${sts?'Motor rating = pump BHP + 10% margin।':'Margin: 7.5 kW तक 20%, 22 kW तक 15%, उससे ऊपर 10% (सामान्य practice, assumption)।'} Motor की efficiency बिजली की खपत बढ़ाती है, rating नहीं।</p>
+  <a class="row" href="#${s}-elec"><div><b>अगला: Transformer, cable व starter</b><span>इसी motor (${o.motor} kW) के लिए</span></div><i>›</i></a>`;
+}
+
+V.elec=()=>`<h1>Transformer से Motor तक</h1>
+<div class="chain"><div><b>Transformer</b> (Discom का, 11 kV / 433 V)</div><em>↓</em><div><b>PVC armoured cable</b> (Aluminium, 3.5 core, ज़मीन में या tray पर)</div><em>↓</em><div><b>Main switch</b> – TPN switch-fuse (TP switch) या MCCB</div><em>↓</em><div><b>Starter</b> – DOL या Star-Delta, overload relay व SPP के साथ</div><em>↓</em><div><b>Motor</b> – 3 phase squirrel cage induction motor</div></div>
+<div class="form">${fld('ek','Motor rating','kW','22')}${fld('en','एक साथ चलने वाले pumps','',"1",1)}${fld('ee','Motor efficiency','%','90',1)}${fld('ep','Power factor','','0.85',1)}${fld('ea','Light, fan आदि','kW','1',1)}${fld('el','Cable की लंबाई','m','30',1)}</div>
+<div id="eres"></div>
+<h2>TP switch (main switch) का काम</h2><ul><li><b>Isolation:</b> maintenance के समय पूरी supply काटना – switch OFF करके lock करें और board लगाएँ।</li><li><b>सुरक्षा:</b> इसके HRC fuse (या MCCB) short-circuit पर supply तुरंत काटते हैं।</li><li>Body की दो अलग-अलग earthing, handle interlock (ON में cover न खुले)।</li><li>Fuse हमेशा सही rating का; तार या wire से fuse कभी न बाँधें।</li></ul>
+<h2>Starter</h2><p>Motor के starting current (DOL में लगभग 6–7 गुना FLC) को सीमित करने और motor की सुरक्षा के लिए।</p>
+<ul><li><b>DOL:</b> लगभग 7.5 kW (10 HP) तक।</li><li><b>Auto-transformer starter (ATS):</b> fully automatic, oil immersed auto-transformer, <b>air break contactors</b> के साथ। Tappings 40%, 60%, 80% voltage; 60% tap पर line से starting current DOL का लगभग 36% (0.6²)।</li><li><b>Star-Delta:</b> starting current लगभग 1/3; motor के 6 terminal चाहिए।</li><li><b>Soft starter / VFD:</b> बड़े motor या कमज़ोर supply में।</li><li>LT pump starters सामान्यतः <b>air break contactor</b> वाले होते हैं; <b>vacuum contactor</b> आम तौर पर HT (3.3 / 6.6 / 11 kV) motors में लगते हैं।</li></ul>
+<h3>Auto-transformer starter की सामान्य शर्तें</h3><div class="scroll"><table><tr><th>Item</th><th>शर्त</th></tr>
+<tr><td>Standard</td><td>IS/IEC 60947-4-1 (पुराना IS 13947); floor mounted; humid, dusty, hot site के लिए</td></tr>
+<tr><td>Supply</td><td>415 V (+10% / −20%), 50 Hz ±5%; 330 V तक गिरावट व single phasing मानकर design; operating range 330–455 V</td></tr>
+<tr><td>Enclosure</td><td>कम से कम 2 mm sheet steel, dust व vermin proof, IP-55, powder / stove paint</td></tr>
+<tr><td>Cooling</td><td>Mineral transformer oil; oil chamber नमी व धूल से बंद</td></tr>
+<tr><td>Auto-transformer</td><td>Copper wound, 3 phase, 40 / 60 / 80% taps, 3–4 starts प्रति घंटा</td></tr>
+<tr><td>Protection</td><td>CT operated thermal या oil dashpot magnetic overload relay; overload, under voltage, single phasing; under voltage release</td></tr>
+<tr><td>Overload relay</td><td>Trip class 10A; setting range 90% से 135% FLC</td></tr>
+<tr><td>Meters</td><td>Ammeter 0–250 A, voltmeter 0–500 V, हर phase के लिए selector switch (या dual meter)</td></tr>
+<tr><td>अन्य</td><td>Cable box व guard, correct sequence device, ON/OFF indicating lamps, class F insulation</td></tr>
+<tr><td>Capacitor</td><td>LT capacitor, power factor 0.95 या बेहतर (BIS certified)</td></tr></table></div>
+<h3>Starter में क्या देखें</h3><ul><li>Overload relay सही set हो (ऊपर result देखें) – ज़्यादा set करने से motor जल सकता है।</li><li>ATS में oil का स्तर व रंग; tap सही (आम तौर पर 60% से शुरू; start न हो तो 80%)। Star-Delta में timer – motor लगभग पूरी speed पर आ जाए तब बदले।</li><li>एक घंटे में 3–4 से ज़्यादा start न करें – auto-transformer गर्म होता है।</li><li>Single phasing preventer (SPP) / phase failure relay काम कर रहा हो।</li><li>Contacts साफ़, जले हुए न हों; terminal कसे हों; cable gland लगे हों।</li><li>Voltmeter, ammeter, तीनों phase indicating lamps चालू।</li><li>Starter body की earthing, पानी व धूल से बचाव (IP rating)।</li><li>Power factor सुधार के लिए capacitor (rating आपूर्तिकर्ता की तालिका से)।</li></ul>`;
+function elecRun(){
+  const as=[];const kw=parseFloat($('ek').value);if(!Number.isFinite(kw)||kw<=0){$('eres').innerHTML='<div class="note w">Motor rating भरें।</div>';return}
+  const i={kw,n:gv('en',1,as,'1 pump चलेगा'),eta:gv('ee',90,as,'Motor η 90%')/100,pf:gv('ep',0.85,as,'pf 0.85'),aux:gv('ea',1,as,'अन्य load 1 kW'),len:gv('el',30,as,'Cable 30 m'),V:415,der:0.8,vdl:5};
+  const o=elecCalc(i);
+  $('eres').innerHTML=`<div class="plate"><span>कम से कम Transformer</span><div class="big">${o.tx??'>1000'} <small>kVA</small></div>
+  <div class="kv"><div><span>Motor FLC</span><b>${f2(o.flc,1)} A</b></div><div><span>Starter</span><b>${o.starter}</b></div><div><span>Overload relay</span><b>~${f2(o.olr,1)} A</b></div><div><span>Main switch</span><b>${o.sw??'>630'} A</b></div><div><span>Al cable</span><b>${o.cab?o.cab[0]+' mm²':'बड़ा'}</b></div><div><span>Voltage drop</span><b>${o.vd!=null?f2(o.vd)+'%':'–'}</b></div></div></div>
+  <ol><li>Motor kVA = ${kw} ÷ (${i.eta} × ${i.pf}) = <b>${f2(o.kva)} kVA</b></li><li>कुल = ${i.n} × ${f2(o.kva)} + अन्य load = <b>${f2(o.total)} kVA</b></li><li>× 1.25 (starting व भविष्य) = ${f2(o.req)} kVA → standard <b>${o.tx} kVA</b></li><li>FLC = kW × 1000 ÷ (√3 × 415 × η × pf) = <b>${f2(o.flc,1)} A</b></li><li>Cable: ${f2(o.flc,1)} ÷ 0.8 (derating) = ${f2(o.ireq,1)} A से ज़्यादा rating वाली</li><li>${o.starter==='DOL'?'DOL: overload relay ≈ FLC':`Auto-transformer starter: relay line current पर ≈ FLC (${f2(o.flc,1)} A; relay range आम तौर पर 90–135% FLC)। अगर Star-Delta लगा हो तो ≈ FLC ÷ √3 = ${f2(o.olrSD,1)} A`}</li></ol>
+  ${as.length?`<div class="note"><b>ये माना गया है:</b> ${as.join(' · ')}, 415 V</div>`:''}<div class="note w">Cable की current rating अनुमानित है (Al, PVC, armoured, ज़मीन में) – manufacturer catalogue / IS 3961 से मिलाएँ। Transformer व load sanction Discom तय करता है।</div>`;
+}
+
+V.safety=()=>`<h1>चलाना व सावधानियाँ</h1>
+<h2>Start करने से पहले</h2><ol><li>Motor का insulation (megger) test – सामान्यतः 1 MΩ से कम हो तो start न करें।</li><li>Pump casing पानी से भरा (priming), air vent से हवा निकले।</li><li>HSC / centrifugal pump: delivery valve <b>बंद</b> रखकर start करें (कम current)। Axial flow pump में उल्टा – valve खुला।</li><li>Coupling guard लगा, foundation bolts कसे, shaft हाथ से घूमे।</li><li>तीनों phase की voltage लगभग बराबर; earthing ठीक।</li><li>पहली बार या rewinding के बाद rotation direction जाँचें।</li></ol>
+<h2>Start के बाद</h2><ol><li>Delivery valve धीरे-धीरे खोलें; valve बंद रखकर कुछ मिनट से ज़्यादा न चलाएँ (पानी गर्म होता है)।</li><li>Ammeter – current FLC से कम रहे।</li><li>Gland से हल्का टपकना ठीक है; ज़्यादा कसने से shaft sleeve घिसती है।</li><li>Vibration, आवाज़, bearing का तापमान देखें; कंकड़ जैसी आवाज़ = cavitation।</li><li>Log book: voltage, current, घंटे, जल स्तर।</li></ol>
+<h2>बंद करते समय</h2><ol><li>पहले delivery valve धीरे-धीरे बंद करें, फिर motor बंद – water hammer कम होता है।</li><li>Maintenance से पहले main switch OFF, lock और "काम चल रहा है" board।</li></ol>`;
+
+V.bargeinfo=()=>`<h1>बार्ज विशेष</h1>
+<p>Barge (pontoon) नदी के जल स्तर के साथ ऊपर-नीचे होता है, इसलिए suction lift हमेशा कम रहता है – NPSH के लिए अच्छा।</p>
+<h2>मुख्य हिस्से</h2><ul><li><b>Steel pontoon</b> – पर्याप्त freeboard, जंग रोधी paint, leak-proof compartments।</li><li><b>Pump set</b> – barge deck पर common base frame पर, अच्छे से bolted।</li><li><b>Suction</b> – strainer के साथ पानी में; mouth पर्याप्त गहराई में ताकि भंवर (vortex) से हवा न खिंचे।</li><li><b>Flexible hose / ball-joint pipe</b> – barge से किनारे की MS pipe तक; जल स्तर बदलने पर मुड़ सके।</li><li><b>Mooring</b> – रस्सी / wire rope से बाँधना, बाढ़ के लिए ढील।</li><li><b>Cable</b> – flexible trailing cable, पर्याप्त ढील, पानी से ऊपर support।</li></ul>
+<h2>सुरक्षा</h2><ul><li>किनारे से barge तक railing वाला मज़बूत gangway – ढीला तख़्ता खतरनाक है।</li><li>Life jacket व life buoy barge पर रखें।</li><li>Barge का body भी earth से जुड़ा हो; cable joints पानी से दूर।</li><li>बाढ़ / तेज़ धार से पहले mooring और hose की जाँच।</li><li>Deck पर भार एक तरफ न रखें – barge झुकता है।</li></ul>`;
+
+V.lining=()=>`<h1>Lining के मानक</h1>
+<p class="small">स्रोत: IS 10430 : 2000 (Criteria for design of lined canals)। उत्तर प्रदेश सिंचाई विभाग के अपने typical section / circular हों तो वे प्राथमिक हैं।</p>
+<h2>Freeboard (FSL से lining के ऊपर तक)</h2>
+<div class="scroll"><table><tr><th>Discharge</th><th>Freeboard</th></tr><tr><td>0.1 cumec से कम (water course)</td><td class="n">0.15 m</td></tr><tr><td>0.1 – 1 cumec (≈ 3.5 – 35 cusec)</td><td class="n">0.30 m</td></tr><tr><td>1 – 3 cumec</td><td class="n">0.50 m</td></tr><tr><td>3 – 10 cumec</td><td class="n">0.60 m</td></tr><tr><td>10 cumec से ज़्यादा</td><td class="n">0.75 m</td></tr></table></div>
+<p>5 cusec = 0.142 cumec और 10 cusec = 0.283 cumec, इसलिए दोनों में IS के अनुसार freeboard <b>0.30 m</b>।</p>
+<h2>अधिकतम velocity</h2>
+<div class="scroll"><table><tr><th>Lining</th><th>Max velocity</th><th>Manning n (लगभग)</th></tr><tr><td>Cement concrete</td><td class="n">2.7 m/s</td><td class="n">0.018</td></tr><tr><td>Burnt clay tile / brick</td><td class="n">1.8 m/s</td><td class="n">0.018–0.020</td></tr><tr><td>Stone pitched</td><td class="n">1.5 m/s</td><td class="n">0.020–0.030</td></tr></table></div>
+<div class="note">IS 10430 में न्यूनतम velocity का कोई तय मान नहीं है; silt न जमे, इसके लिए critical velocity ratio 1 से ज़्यादा रखने को कहा गया है। Field में अक्सर लगभग 0.6 m/s को thumb rule माना जाता है।</div>
+<h2>Coping (IS 10430)</h2><p>100–150 mm मोटी; कम से कम चौड़ाई 3 cumec तक 225 mm, 3 cumec से ऊपर 350 mm, 10 cumec से ऊपर 550 mm।</p>
+<h2>UP सिंचाई विभाग – नहर design criteria</h2>
+<p class="small">स्रोत: Design Criteria for the Design of Channels and Drains, Irrigation Department U.P. (प्रमुख अभियन्ता द्वारा 2002 में गठित समिति)</p>
+<div class="scroll"><table><tr><th>Item</th><th>मानक</th></tr>
+<tr><td>Minor</td><td>2 cusec से कम की minor किफ़ायती नहीं – field gul दें</td></tr>
+<tr><td>Masonry works</td><td>Branch / minor पर 20% बढ़े discharge के लिए design</td></tr>
+<tr><td>Freeboard (channels)</td><td>10 cumec तक 0.50 m; उससे ज़्यादा 0.75 m</td></tr>
+<tr><td>Berm</td><td>10 cusec तक की minor में कम से कम d (FSL पर पानी की गहराई); बाकी 2d</td></tr>
+<tr><td>Daula</td><td>Top 0.50 m, ऊँचाई 0.50 m, side slope 1.5:1</td></tr>
+<tr><td>Non-inspection bank</td><td>0.6 cumec तक 1.5 m; 0.6–3 cumec 2.0 m; 3–14 cumec 2.5 m</td></tr>
+<tr><td>Service road</td><td>Minor 3 km से लंबी या 0.15 cumec से ज़्यादा हो तो; 0.6 cumec तक 3.5 m चौड़ी; level FSL / GL से 0.3 m ऊपर। 0.3 cumec से कम पर आम तौर पर किफ़ायती नहीं</td></tr>
+<tr><td>Bank</td><td>H.G. line से 0.6 m ऊपर; बाहरी slope 1:3 या चपटा</td></tr>
+<tr><td>Curve</td><td>Radius bed width का 10–15 गुना; कच्ची नहर (0.3 cumec से कम) में न्यूनतम 90 m</td></tr></table></div>
+<div class="note w"><b>Freeboard का फैसला:</b> UP criteria का 0.50 m सभी channels के लिए सामान्य नियम है, जबकि IS 10430 खास तौर पर lined नहरों के लिए है और 1 cumec से कम पर 0.30 m देता है। इसलिए calculator में lined minor के लिए default IS 10430 (0.30 m) रखा है; खण्ड में UP criteria अपनाई जाती हो तो वह विकल्प चुनें।</div>
+<h2>Typical brick-lined section – 5 व 10 cusec</h2>
+<p class="small">उदाहरण section – app से जाँचा गया: hydraulics (Manning) सही, freeboard IS 10430 के अनुसार, side slope 1.5:1 सामान्य मिट्टी के लिए उचित, coping 250 × 100 mm IS 10430 की न्यूनतम सीमा से ऊपर। Site survey व soil test के बाद ही अपनाएँ।</p>
+<div class="scroll"><table><tr><th>Parameter</th><th>5 cusec</th><th>10 cusec</th></tr>
+<tr><td>Bed width B</td><td class="n">0.65 m</td><td class="n">0.90 m</td></tr>
+<tr><td>Full supply depth</td><td class="n">0.35 m</td><td class="n">0.45 m</td></tr>
+<tr><td>Freeboard</td><td class="n">0.30 m</td><td class="n">0.30 m</td></tr>
+<tr><td>Lining की कुल ऊँचाई</td><td class="n">0.65 m</td><td class="n">0.75 m</td></tr>
+<tr><td>FSL पर चौड़ाई</td><td class="n">1.70 m</td><td class="n">2.25 m</td></tr>
+<tr><td>ऊपर साफ़ चौड़ाई</td><td class="n">2.60 m</td><td class="n">3.15 m</td></tr>
+<tr><td>Side slope / bed slope</td><td class="n">1.5:1 / 1 in 2500</td><td class="n">1.5:1 / 1 in 2500</td></tr>
+<tr><td>Manning n</td><td class="n">0.020</td><td class="n">0.020</td></tr>
+<tr><td>Velocity</td><td class="n">0.36 m/s</td><td class="n">0.43 m/s</td></tr>
+<tr><td>FSL पर क्षमता</td><td class="n">5.21 cusec</td><td class="n">10.74 cusec</td></tr></table></div>
+<h3>परतें (ऊपर से नीचे)</h3><p class="small">ये परतें IS 10430 में तय नहीं हैं – brick lining की आम विभागीय practice हैं; मिट्टी, groundwater व विभागीय specification के अनुसार तय करें।</p>
+<ul><li><b>Bed:</b> 50 mm CC → 110 mm brickwork → 100 mm brick ballast → 100 mm sand filling</li><li><b>Side:</b> 110 mm brick lining (slope के लंबवत नापी गई), मिट्टी के सहारे – retaining wall नहीं</li><li><b>Coping:</b> CC, 100 mm मोटी, 0.25 m चौड़ी</li><li>Subgrade compact व trim करें; bed-side joint seal करें; brick, mortar व CC का grade पहले तय करें</li><li>Groundwater या drawdown हो तो under-drainage / filter व pressure relief दें</li></ul>
+<div class="note">दोनों sections में velocity 0.6 m/s से कम है – silt जमने की जाँच करें ।</div>
+<h2>Lining drawing में क्या-क्या दिखाएँ</h2>
+<ul><li>Cross-section पर: clear bed width, lining की ऊँचाई (या slope length), coping का size, FSL और freeboard</li><li>Bed की परतें ऊपर से नीचे, हर एक की मोटाई और चौड़ाई के साथ: CC → brick work → brick ballast → sand filling</li><li>Chainage (किस km से किस km तक यह section लागू है)</li><li>Repair work में: पुरानी ईंट का दोबारा उपयोग और कितने % नई ईंट (site survey से तय)</li><li>Rectangular section में दीवार की मोटाई मिट्टी के दबाव के हिसाब से जाँचें</li></ul>
+<div class="note">Calculator का drawing इन्हीं परतों के साथ आपके data से अपने आप बनता है।</div>
+<h2>Section का आकार</h2><ul><li><b>Trapezoidal</b> (ढलवाँ किनारे) – side slope मिट्टी की stability के अनुसार (IS 10430 Table 2): sandy loam व clayey मिट्टी में cutting में 1.5:1 से 2:1, embankment में 2:1 तक; हल्की रेतीली मिट्टी में 2:1 से 3:1। इससे steep slope तभी जब lining मिट्टी का दबाव सहने के लिए design हो।</li><li><b>Rectangular</b> (सीधी दीवार) – IS 10430 lined canal के लिए trapezoidal या cup-shaped section बताता है; rectangular section IS 12379 में water course / field channel के लिए है। Minor में rectangular दीवार बनाएँ तो उसे retaining wall की तरह (मिट्टी व पानी के दबाव के लिए) design करें – 110 mm की बिना सहारे की ईंट दीवार ऊँचाई के लिए कमज़ोर हो सकती है।</li><li>CC lining की मोटाई, joints और under-drainage: IS 10430, IS 3873 व विभागीय specification देखें।</li></ul>`;
+
+V.canal=()=>`<h1>नहर section calculator</h1>
+<p>Manning's formula से पानी की गहराई, velocity और freeboard निकालें। Bed width खाली छोड़ेंगे तो hydraulically efficient section से निकलेगी।</p>
+<div class="pick" style="margin-bottom:12px"><button class="row" type="button" id="pr5"><div><b>Typical 5 cusec</b><span>Brick lining, B 0.65 m, 1.5:1, 1 in 2500</span></div></button><button class="row" type="button" id="pr10"><div><b>Typical 10 cusec</b><span>Brick lining, B 0.90 m, 1.5:1, 1 in 2500</span></div></button></div>
+<div class="form">${fld('cq','Discharge','cusec','5')}<label class="f"><span>Section</span><select id="cs"><option value="trap">Trapezoidal</option><option value="rect">Rectangular</option></select></label>
+<label class="f"><span>Lining</span><select id="ct"><option value="cc">Cement concrete</option><option value="brick">Brick / tile</option><option value="stone">Stone pitched</option></select></label>
+${fld('cz','Side slope (H : 1V)','H','1.5',1)}${fld('cn','Bed slope, 1 में','N','2500',1)}${fld('cb','Bed width','m','auto',1)}${fld('cr','Manning n','','auto',1)}
+${fld('cw','Side lining मोटाई','mm','110',1)}${fld('cl','Brick ballast मोटाई','mm','100',1)}
+<label class="f wide"><span>Freeboard का आधार</span><select id="cf"><option value="is">IS 10430 lined canal (1 cumec से कम: 0.30 m)</option><option value="up">UP सिंचाई विभाग criteria (≤ 10 cumec: 0.50 m)</option></select></label></div>
+<div class="fig" id="cfig"></div><div id="cres"></div>`;
+function canalRun(){
+  const as=[];const q=parseFloat($('cq').value);if(!Number.isFinite(q)||q<=0){$('cres').innerHTML='<div class="note w">Discharge भरें।</div>';$('cfig').innerHTML='';return}
+  const rect=$('cs').value==='rect',lt=$('ct').value;
+  const i={q,z:rect?0:gv('cz',1.5,as,'Side slope 1.5:1'),sN:gv('cn',2500,as,'Bed slope 1 in 2500'),n:gv('cr',NDEF[lt],as,`n = ${NDEF[lt]}`),b:0,fbm:$('cf').value};
+  const b=parseFloat($('cb').value);if(Number.isFinite(b)&&b>0)i.b=b;
+  const o=canalCalc(i);if(o.auto)as.push(`Bed width ${f2(o.b)} m (efficient section से)`);
+  const vm=VMAX[lt];const vs=o.v>vm?`<span class="st-w">${vm} m/s से ज़्यादा – slope घटाएँ / drop दें</span>`:o.v<0.6?'<span class="st-w">0.6 m/s (thumb rule) से कम – silt जम सकती है; slope बढ़ाएँ या bed width घटाएँ</span>':'<span class="st-ok">ठीक</span>';
+  $('cres').innerHTML=`<div class="plate"><span>पानी की गहराई (FSL)</span><div class="big">${f2(o.y)} <small>m · velocity ${f2(o.v)} m/s</small></div>
+  <div class="kv"><div><span>Bed width</span><b>${f2(o.b)} m</b></div><div><span>Freeboard</span><b>${f2(o.fb)} m</b></div><div><span>Lining की कुल गहराई</span><b>${f2(o.Dt)} m</b></div><div><span>ऊपर की चौड़ाई</span><b>${f2(o.Tt)} m</b></div><div><span>Area</span><b>${f2(o.A,3)} m²</b></div><div><span>Froude no.</span><b>${f2(o.Fr)}</b></div></div></div>
+  ${rect?'<div class="note w">Rectangular section: दीवार को retaining wall की तरह design करें (IS 10430 lined canal के लिए trapezoidal बताता है)।</div>':''}<p>Velocity: ${vs}${o.Fr>0.8?' · <span class="st-w">Froude 0.8 से ज़्यादा – flow अस्थिर हो सकता है</span>':''}</p>
+  <ol><li>Q = ${q} × 0.02832 = ${f2(o.Q,4)} m³/s</li><li>A = (b + z·y)·y, P = b + 2y√(1+z²), R = A/P = ${f2(o.R,3)} m</li><li>Q = (1/n)·A·R<sup>2/3</sup>·S<sup>1/2</sup> से y = ${f2(o.y,3)} m (iteration)</li><li>Freeboard ${i.fbm==='up'?'UP विभाग criteria':'IS 10430'} के अनुसार ${f2(o.fb)} m</li></ol>
+  <h3>UP विभाग criteria के अनुसार बाकी हिस्से</h3><div class="scroll"><table><tr><th style="width:38%">Item</th><th>मान</th></tr>
+  <tr><td>Berm (कम से कम)</td><td>${f2(q<=10?o.y:2*o.y)} m (${q<=10?'= d, 10 cusec तक':'= 2d'})</td></tr>
+  <tr><td>Daula</td><td>Top 0.50 m, ऊँचाई 0.50 m, slope 1.5:1</td></tr>
+  <tr><td>Non-inspection bank</td><td>${nibWidth(o.Q)} m चौड़ा</td></tr>
+  <tr><td>Service road</td><td>${o.Q>0.15?'ज़रूरी (Q 0.15 cumec से ज़्यादा); 0.3 cumec से कम पर आम तौर पर किफ़ायती नहीं':'Minor 3 km से लंबी हो तभी ज़रूरी'}; चौड़ाई 3.5 m (0.6 cumec तक), level FSL या GL से 0.3 m ऊपर</td></tr>
+  <tr><td>Bank का बाहरी slope</td><td>1:3 या उससे चपटा</td></tr>
+  <tr><td>Bank</td><td>Hydraulic gradient line से 0.6 m ऊपर तक</td></tr>
+  <tr><td>Curve radius</td><td>Bed width का 10–15 गुना ≈ ${f2(10*o.b,1)}–${f2(15*o.b,1)} m (कच्ची नहर में 0.3 cumec से कम पर न्यूनतम 90 m)</td></tr>
+  <tr><td>Masonry works (falls, regulators)</td><td>${f2(1.2*q,1)} cusec (+20%) के लिए</td></tr></table></div>
+  ${as.length?`<div class="note"><b>ये माना गया है:</b> ${as.join(' · ')}</div>`:''}<p class="small">Final section विभागीय typical drawing से मिलाकर ही अपनाएँ; दीवार की मोटाई व reinforcement अलग से design करें।</p>`;
+  const t=gv('cw',110,as,'Side lining 110 mm')/1000,tb=gv('cl',100,as,'Ballast 100 mm')/1000,qy=layerQty(o,i.z,t,tb);
+  $('cres').insertAdjacentHTML('beforeend',`<h3>मात्रा प्रति मीटर लंबाई (अनुमान)</h3><div class="scroll"><table><tr><th>Item</th><th>m³ / m</th><th>m³ / km</th></tr>
+  ${[['CC bed 50 mm',qy.cc],['Brick work – bed 110 mm',qy.bb],[`Brick work – side lining (${f2(qy.sl)} m × 2)`,qy.side],['Brick coping 230 × 110 (दोनों तरफ)',qy.cop],[`Brick ballast ${Math.round(tb*1000)} mm`,qy.bal],['Sand filling 100 mm',qy.sand]].map(r=>`<tr><td>${r[0]}</td><td class="n">${f2(r[1],3)}</td><td class="n">${f2(r[1]*1000,0)}</td></tr>`).join('')}</table></div>
+  <p class="small">परतें typical drawings के अनुसार: CC 50 mm, brick bed 110 mm, ballast, sand 100 mm। चौड़ाई: brick base = B + 0.40 m, ballast = B + 0.60 m, sand = B + 0.70 m। Drawing में पतली परतें साफ़ दिखाने के लिए थोड़ी मोटी बनाई गई हैं। Wastage, mortar व earthwork अलग से जोड़ें।</p>`);
+  drawSec(o,i.z,t,tb);
+}
+function layerQty(o,z,t,tb){
+  const B=o.b,d=t*Math.sqrt(1+z*z),sl=o.Dt*Math.sqrt(1+z*z);
+  return {cc:B*0.05,bb:(B+0.40)*0.11,bal:(B+0.60)*tb,sand:(B+0.70)*0.10,side:2*sl*t,cop:2*0.23*0.11,d,sl};
+}
+function drawSec(o,z,t,tb){
+  const B=o.b,d=t*Math.sqrt(1+z*z),cw=0.23,ch=0.11,base=[[0.05,B,'CC'],[0.11,B+0.40,'Brick'],[tb,B+0.60,'Ballast'],[0.10,B+0.70,'Sand']];
+  const xTop=B/2+z*o.Dt,wM=Math.max(B+0.70,2*(xTop+d+cw));
+  const W=400,ml=74,mr=128,mt=34,mb=44;let sc=(W-ml-mr)/wM;if(o.Dt*sc>190)sc=190/o.Dt;
+  const hp=base.map(l=>Math.max(l[0]*sc,8)),belowPx=hp.reduce((a,b)=>a+b,0),H=Math.max(150,mt+o.Dt*sc+belowPx+mb);
+  const cx=ml+(W-ml-mr)/2,y0=mt+o.Dt*sc,X=x=>cx+x*sc,Y=y=>y0-y*sc;
+  const fills=['#8a8f94','#c8553d','#e3a87a','#e8dcc0'];let py=y0,parts='',labs='',ly0=0;
+  base.forEach((l,k)=>{const w=k===0?B:l[1];parts+=`<rect x="${X(-w/2)}" y="${py}" width="${w*sc}" height="${hp[k]}" fill="${fills[k]}" stroke="var(--ink)" stroke-width=".6"/>`;
+    const c=py+hp[k]/2,ly=Math.max(c,ly0+15);ly0=ly;labs+=`<path d="M${X(w/2)} ${c} L${W-mr+2} ${ly}" stroke="var(--mut)" stroke-width=".6" fill="none"/><text x="${W-mr+6}" y="${ly+4}" font-size="12">${l[2]} ${Math.round(l[0]*1000)} mm</text>`;py+=hp[k]});
+  const yc=y0+hp[0];
+  const side=s=>{const a=B/2,P=[[X(s*a),yc],[X(s*xTop),Y(o.Dt)],[X(s*(xTop+d)),Y(o.Dt)],[X(s*(a+d)),yc]];
+    return `<path d="M${P.map(p=>p[0]+' '+p[1]).join(' L')}Z" fill="#c8553d" stroke="var(--ink)" stroke-width=".6"/><rect x="${X(s>0?xTop:-xTop-cw)}" y="${Y(o.Dt)}" width="${cw*sc}" height="${ch*sc}" fill="#c8553d" stroke="var(--ink)" stroke-width=".6"/>`};
+  const xw=B/2+z*o.y,yd=y0+belowPx;
+  $('cfig').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="नहर lining cross-section"><path d="M${X(-B/2)} ${Y(0)} L${X(-xw)} ${Y(o.y)} H${X(xw)} L${X(B/2)} ${Y(0)}Z" fill="var(--water)" opacity=".8"/>${parts}${side(-1)}${side(1)}${labs}
+  <text x="${W-mr+6}" y="${Y(o.Dt)+4}" font-size="12">Coping 230×110</text><text x="${W-mr+6}" y="${Math.min(Y(o.Dt)+22,y0-20)}" font-size="12">Side ${Math.round(t*1000)} mm</text>
+  <path d="M${X(-B/2)} ${yd+12} H${X(B/2)} M${X(-B/2)} ${yd+7} V${yd+17} M${X(B/2)} ${yd+7} V${yd+17}" stroke="var(--ink)"/><text x="${cx}" y="${yd+32}" text-anchor="middle" font-size="13">B = ${f2(B)} m</text>
+  <text x="${cx}" y="${Y(o.Dt)-12}" text-anchor="middle" font-size="13">ऊपर ${f2(o.Tt)} m</text><text x="${cx}" y="${Y(o.y)-5}" text-anchor="middle" font-size="12">FSL</text>
+  <path d="M${ml-12} ${Y(o.y)} V${Y(0)} M${ml-16} ${Y(o.y)} H${ml-8} M${ml-16} ${Y(0)} H${ml-8}" stroke="var(--ink)"/><text x="${ml-18}" y="${(Y(o.y)+Y(0))/2+4}" text-anchor="end" font-size="12">${f2(o.y)}</text>
+  <path d="M${ml-12} ${Y(o.Dt)} V${Y(o.y)} M${ml-16} ${Y(o.Dt)} H${ml-8}" stroke="var(--warn)"/><text x="${ml-18}" y="${(Y(o.Dt)+Y(o.y))/2+4}" text-anchor="end" font-size="12">FB ${f2(o.fb)}</text></svg>`;
+}
+
+V.tank=()=>`<h1>Delivery tank</h1>
+<p>MS pipe का पानी तेज़ गति से निकलता है। Delivery tank (cistern) उसकी ऊर्जा को शांत करके पानी को धीरे-धीरे lined नहर में भेजता है।</p>
+<ul><li><b>Back flow से बचाव:</b> pump बंद होने पर पानी उल्टा pipe में न लौटे – reflux (non-return) valve या flap valve, या pipe का mouth FSL से थोड़ा ऊपर।</li><li><b>ऊर्जा शांत करना:</b> tank में पर्याप्त लंबाई व गहराई, ताकि नहर की शुरुआत में कटाव न हो।</li><li><b>Transition:</b> tank से नहर तक धीरे-धीरे चौड़ाई बदले।</li><li>Pipe का tank की दीवार में puddle collar के साथ जोड़ – रिसाव न हो।</li><li>Tank की दीवारें पानी के धक्के व मिट्टी के दबाव के लिए design हों।</li></ul>
+<div class="note">Tank के आकार के लिए विभाग की typical drawing / standard design का पालन करें।</div>`;
+
+const FAQ=[
+['Auto-transformer starter (ATS) क्या है?','यह starter motor को कम voltage (40/60/80% tap) पर start करता है, फिर पूरी voltage देता है। Lift canals में आम तौर पर oil immersed auto-transformer और air break contactors वाला fully automatic ATS लगता है। 60% tap पर line से starting current DOL का लगभग 36% रहता है।'],
+['नए pump के लिए motor का rating कैसे तय करें?','Duty point पर pump का BHP निकालें (9.81 × Q × H ÷ efficiency), उसमें 10% margin जोड़ें और अगली standard rating लें। जैसे 5 cusec, 15 m, 85% → BHP 24.5 kW → +10% = 27 kW → 30 kW।'],
+['HSC pump को delivery valve बंद करके क्यों start करते हैं?','Centrifugal (HSC) pump में बंद valve पर सबसे कम power लगती है, इसलिए starting current कम रहता है। Start के बाद valve धीरे-धीरे खोलें। Axial flow pump में उल्टा होता है – बंद valve पर power सबसे ज़्यादा।'],
+['Star-Delta starter में overload relay कितने पर set करें?','आम तौर पर relay winding (phase) current पर लगा होता है, इसलिए setting ≈ FLC ÷ √3, यानी लगभग 0.58 × FLC। Starter manufacturer की wiring देखकर पक्का करें।'],
+['kW और kVA में क्या अंतर है?','kW असली काम करने वाली power है। kVA = kW ÷ (power factor)। Transformer kVA में बनता है, motor का rating kW / HP में। 1 HP = 0.746 kW।'],
+['1 cusec कितना होता है?','1 cusec = 1 घन फुट प्रति सेकंड = 0.02832 m³/s = 28.32 लीटर प्रति सेकंड।'],
+['Pump से कंकड़ जैसी आवाज़ क्यों आती है?','यह अक्सर cavitation है – NPSHa कम है। Suction lift घटाएँ, strainer / foot valve साफ़ करें, suction में हवा का रिसाव रोकें।'],
+['Pump चल रहा है पर पानी कम आ रहा है?','जाँचें: priming पूरी है या नहीं, suction में हवा का रिसाव, strainer चोक, impeller / wearing ring घिसे, उल्टी rotation, जल स्तर गिरा हुआ, delivery valve पूरा खुला है या नहीं।'],
+['5 cusec नहर में velocity कितनी ठीक है?','Concrete lining में अधिकतम 2.7 m/s (IS 10430)। Silt न जमे, इसके लिए लगभग 0.6 m/s से ऊपर रखना thumb rule है (IS 10430 में तय न्यूनतम मान नहीं)। Calculator में अपना slope डालकर देखें।'],
+['Barge में hose pipe क्यों लगाते हैं?','नदी का जल स्तर बदलने पर barge ऊपर-नीचे होता है। Flexible hose या ball-joint pipe इस हलचल को सह लेती है, जबकि किनारे की MS pipe स्थिर रहती है।']];
+V.faq=()=>`<h1>प्रश्न-उत्तर</h1><div class="inp search"><input id="fs" type="search" placeholder="खोजें, जैसे NPSH, starter, cusec"></div><div id="fl"></div><p class="small">नए प्रश्न-उत्तर app के अगले version में जोड़े जाएँगे।</p>`;
+function faqRun(){const q=($('fs').value||'').toLowerCase();$('fl').innerHTML=FAQ.filter(a=>(a[0]+a[1]).toLowerCase().includes(q)).map(a=>`<details><summary>${a[0]}</summary><p>${a[1]}</p></details>`).join('')||'<p class="small">कोई प्रश्न नहीं मिला।</p>'}
+
+const RUN={npsh:[npshRun,['na','nt','nl','nh','nr']],power:[powerRun,['pb','pq','ph','pt','pl','pd','pc','pk','pe']],elec:[elecRun,['ek','en','ee','ep','ea','el']],canal:[canalRun,['cq','cs','ct','cz','cn','cb','cr','cf','cw','cl']],faq:[faqRun,['fs']]};
+const SAMPLE={pq:5,ph:8,ek:22,cq:5,nl:3};
+function route(){
+  const h=(location.hash||'#home').slice(1);const [s,m]=h.split('-');let html,title='सिंचाई विभाग – यांत्रिक',key=null,sys=null;
+  if(SYS[s]&&m&&V[m]){sys=s;key=m;html=V[m](s);title=SYS[s]}
+  else if(SYS[s]){html=sysView(s);title=SYS[s]}
+  else if(h==='faq'){key='faq';html=V.faq()}
+  else html=V.home();
+  $('app').innerHTML=html+`<p class="foot">Lift Canal Toolkit · v1.6 · हर calculation अनुमान है; अंतिम design के लिए IS codes, विभागीय मानक और सक्षम engineer से जाँच ज़रूरी।</p>`;
+  $('ttl').textContent=title;$('back').style.visibility=h==='home'||!location.hash?'hidden':'visible';
+  if(key&&RUN[key]){const [fn,ids]=RUN[key];const sk=(sys||'g')+key;
+    ids.forEach(id=>{const el=$(id);if(!el)return;const sv=S[sk]&&S[sk][id];if(sv!=null&&sv!=='')el.value=sv;else if(SAMPLE[id]!=null)el.value=id==='ek'&&S.motor?S.motor:SAMPLE[id];
+      el.addEventListener('input',()=>{S[sk]=S[sk]||{};S[sk][id]=el.value;save();fn(sys)});el.addEventListener('change',()=>fn(sys))});
+    if(key==='canal'){const P=(q,b)=>()=>{const v={cq:q,cs:'trap',ct:'brick',cz:1.5,cn:2500,cb:b,cr:0.020};for(const k in v){$(k).value=v[k];S[sk]=S[sk]||{};S[sk][k]=String(v[k])}save();fn(sys)};$('pr5').addEventListener('click',P(5,0.65));$('pr10').addEventListener('click',P(10,0.90))}
+    fn(sys)}
+  window.scrollTo(0,0);
+}
+$('back').addEventListener('click',()=>{const h=(location.hash||'').slice(1),[s,m]=h.split('-');location.hash=SYS[s]&&m?s:'home'});
+window.addEventListener('hashchange',route);route();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>

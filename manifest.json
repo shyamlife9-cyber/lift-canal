@@ -1,0 +1,14 @@
+{
+  "name": "Lift Canal Toolkit",
+  "short_name": "Lift Canal",
+  "description": "लघु डाल नहर – पंप, बिजली और lining का field सहायक",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1663c7",
+  "lang": "hi",
+  "icons": [
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
