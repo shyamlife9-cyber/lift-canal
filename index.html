@@ -100,7 +100,7 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 </style>
 </head>
 <body>
-<header class="top"><button class="back" id="back" aria-label="वापस">‹</button><b id="ttl">सिंचाई विभाग – यांत्रिक</b></header>
+<header class="top"><button class="back" id="back" aria-label="वापस">‹</button><b id="ttl">सिंचाई विभाग, उत्तर प्रदेश</b></header>
 <main id="app"></main>
 <script>
 {
@@ -168,7 +168,7 @@ const BG_SVG=`<svg viewBox="0 0 340 170" role="img" aria-label="बार्ज 
 
 const V={};
 V.home=()=>{
-  return `<div class="hero"><h1>सिंचाई विभाग – यांत्रिक</h1><p>लघु डाल नहर (Lift Canal) – पंप, बिजली और lining का field सहायक</p><p class="small">स्वतंत्र तकनीकी सहायक app · विभाग का official app नहीं · design से पहले सक्षम engineer से verify करें</p></div>
+  return `<div class="hero"><h1>सिंचाई विभाग, उत्तर प्रदेश</h1><p>लघु डाल नहर (Lift Canal) – पंप, बिजली और lining का field सहायक</p><p class="small">स्वतंत्र तकनीकी सहायक app · विभाग का official app नहीं · गणना अनुमानित है</p></div>
   <h2 style="margin-top:4px">आपका पंप सिस्टम कैसा है?</h2>
   <div class="pick"><a class="card" href="#ph">${PH_SVG}<h3>पंप हाउस पर</h3><span class="small">Suction pipe → HSC pump set → MS pipe → delivery tank → lined नहर</span></a>
   <a class="card" href="#barge">${BG_SVG}<h3>बार्ज (तैरता) सिस्टम</h3><span class="small">Barge पर pump → hose pipe → MS pipe → delivery tank → नहर</span></a></div>
@@ -433,12 +433,12 @@ function faqRun(){const q=($('fs').value||'').toLowerCase();$('fl').innerHTML=FA
 const RUN={npsh:[npshRun,['na','nt','nl','nh','nr']],power:[powerRun,['pb','pq','ph','pt','pl','pd','pc','pk','pe']],elec:[elecRun,['ek','en','ee','ep','ea','el']],canal:[canalRun,['cq','cs','ct','cz','cn','cb','cr','cf','cw','cl']],faq:[faqRun,['fs']]};
 const SAMPLE={pq:5,ph:8,ek:22,cq:5,nl:3};
 function route(){
-  const h=(location.hash||'#home').slice(1);const [s,m]=h.split('-');let html,title='सिंचाई विभाग – यांत्रिक',key=null,sys=null;
+  const h=(location.hash||'#home').slice(1);const [s,m]=h.split('-');let html,title='सिंचाई विभाग, उत्तर प्रदेश',key=null,sys=null;
   if(SYS[s]&&m&&V[m]){sys=s;key=m;html=V[m](s);title=SYS[s]}
   else if(SYS[s]){html=sysView(s);title=SYS[s]}
   else if(h==='faq'){key='faq';html=V.faq()}
   else html=V.home();
-  $('app').innerHTML=html+`<p class="foot">Lift Canal Toolkit · v1.6 · हर calculation अनुमान है; अंतिम design के लिए IS codes, विभागीय मानक और सक्षम engineer से जाँच ज़रूरी।</p>`;
+  $('app').innerHTML=html+`<p class="foot">Lift Canal Toolkit · v1.7 · गणना अनुमानित है</p>`;
   $('ttl').textContent=title;$('back').style.visibility=h==='home'||!location.hash?'hidden':'visible';
   if(key&&RUN[key]){const [fn,ids]=RUN[key];const sk=(sys||'g')+key;
     ids.forEach(id=>{const el=$(id);if(!el)return;const sv=S[sk]&&S[sk][id];if(sv!=null&&sv!=='')el.value=sv;else if(SAMPLE[id]!=null)el.value=id==='ek'&&S.motor?S.motor:SAMPLE[id];
