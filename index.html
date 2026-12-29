@@ -438,7 +438,7 @@ function route(){
   else if(SYS[s]){html=sysView(s);title=SYS[s]}
   else if(h==='faq'){key='faq';html=V.faq()}
   else html=V.home();
-  $('app').innerHTML=html+`<p class="foot">Lift Canal Toolkit · v1.7 · गणना अनुमानित है</p>`;
+  $('app').innerHTML=html+`<p class="foot">Lift Canal Toolkit · v1.8 · गणना अनुमानित है</p>`;
   $('ttl').textContent=title;$('back').style.visibility=h==='home'||!location.hash?'hidden':'visible';
   if(key&&RUN[key]){const [fn,ids]=RUN[key];const sk=(sys||'g')+key;
     ids.forEach(id=>{const el=$(id);if(!el)return;const sv=S[sk]&&S[sk][id];if(sv!=null&&sv!=='')el.value=sv;else if(SAMPLE[id]!=null)el.value=id==='ek'&&S.motor?S.motor:SAMPLE[id];
